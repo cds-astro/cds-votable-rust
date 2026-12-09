@@ -16,11 +16,12 @@ use serde_json::Value;
 
 // Re-export the quick_xml elements;
 pub use quick_xml::{
-  events::{attributes::Attributes, BytesDecl, BytesEnd, BytesStart, Event},
   Reader, Writer,
+  events::{BytesDecl, BytesEnd, BytesStart, Event, attributes::Attributes},
 };
 
 use super::{
+  HasSubElements, HasSubElems, QuickXmlReadWrite, TableDataContent, VOTableElement, VOTableVisitor,
   coosys::CooSys,
   definitions::Definitions,
   desc::Description,
@@ -32,7 +33,6 @@ use super::{
   table::Table,
   timesys::TimeSys,
   utils::{discard_comment, discard_event, is_empty},
-  HasSubElements, HasSubElems, QuickXmlReadWrite, TableDataContent, VOTableElement, VOTableVisitor,
 };
 
 pub fn new_xml_writer<W: Write>(
@@ -727,7 +727,7 @@ impl<C: TableDataContent> VOTable<C> {
             return Err(VOTableError::UnexpectedStartTag(
               e.local_name().to_vec(),
               Self::TAG,
-            ))
+            ));
           }
         },
         Event::Empty(e) => match e.local_name() {
@@ -748,7 +748,7 @@ impl<C: TableDataContent> VOTable<C> {
             return Err(VOTableError::UnexpectedEmptyTag(
               e.local_name().to_vec(),
               Self::TAG,
-            ))
+            ));
           }
         },
         Event::End(e) if e.local_name() == Self::TAG_BYTES => return Ok(None),
@@ -866,19 +866,19 @@ impl<C: TableDataContent> VOTable<C> {
 fn check_declaration(decl: &BytesDecl) {
   let version = decl
     .version()
-    .map(|v| unsafe { String::from_utf8_unchecked(v.as_ref().to_vec()) })
+    .map(|v| String::from_utf8_lossy_owned(v.as_ref().to_vec()))
     .unwrap_or_else(|e| format!("Error: {:?}", e));
   let encoding = decl
     .encoding()
     .map(|r| {
-      r.map(|r| unsafe { String::from_utf8_unchecked(r.as_ref().to_vec()) })
+      r.map(|r| String::from_utf8_lossy_owned(r.as_ref().to_vec()))
         .unwrap_or_else(|e| format!("Error: {:?}", e))
     })
     .unwrap_or_else(|| String::from("error"));
   let standalone = decl
     .standalone()
     .map(|r| {
-      r.map(|r| unsafe { String::from_utf8_unchecked(r.as_ref().to_vec()) })
+      r.map(|r| String::from_utf8_lossy_owned(r.as_ref().to_vec()))
         .unwrap_or_else(|e| format!("Error: {:?}", e))
     })
     .unwrap_or_else(|| String::from("error"));
@@ -981,7 +981,7 @@ impl<C: TableDataContent> HasSubElements for VOTable<C> {
             return Err(VOTableError::UnexpectedStartTag(
               e.local_name().to_vec(),
               Self::TAG,
-            ))
+            ));
           }
         },
         Event::Empty(e) => match e.local_name() {
@@ -1002,7 +1002,7 @@ impl<C: TableDataContent> HasSubElements for VOTable<C> {
             return Err(VOTableError::UnexpectedEmptyTag(
               e.local_name().to_vec(),
               Self::TAG,
-            ))
+            ));
           }
         },
         Event::End(e) if e.local_name() == Self::TAG_BYTES => {
@@ -1012,7 +1012,7 @@ impl<C: TableDataContent> HasSubElements for VOTable<C> {
             )))
           } else {
             Ok(())
-          }
+          };
         }
         Event::Text(e) if is_empty(e) => {}
         Event::Eof => return Err(VOTableError::PrematureEOF(Self::TAG)),
@@ -1067,8 +1067,8 @@ mod tests {
   use crate::data::DataElem;
   use crate::votable::VOTableWrapper;
   use crate::{
-    impls::mem::{InMemTableDataRows, InMemTableDataStringRows},
     QuickXmlReadWrite, TableElem,
+    impls::mem::{InMemTableDataRows, InMemTableDataStringRows},
   };
   use quick_xml::Writer;
 

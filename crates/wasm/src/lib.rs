@@ -1,12 +1,9 @@
-use std::{
-  str::from_utf8_unchecked,
-  sync::{Once, RwLock},
-};
+use std::sync::{Once, RwLock};
 
 extern crate console_error_panic_hook;
 use unreachable::{UncheckedOptionExt, UncheckedResultExt};
 
-use wasm_bindgen::{prelude::*, JsCast, JsValue};
+use wasm_bindgen::{JsCast, JsValue, prelude::*};
 
 use web_sys::{Event, FileReader, HtmlInputElement};
 
@@ -231,7 +228,13 @@ pub fn from_local_file() -> Result<(), JsValue> {
         };
         let file_content = unsafe { file_reader.result().unchecked_unwrap_ok() };
         let file_content: Vec<u8> = js_sys::Uint8Array::new(&file_content).to_vec();
-        let file_content_str = unsafe { from_utf8_unchecked(&file_content) };
+        let file_content_str = match str::from_utf8(&file_content) {
+          Ok(s) => s,
+          Err(e) => {
+            log(format!("Input file contains non UTF-8 characters: {:?}", e).as_str());
+            ""
+          }
+        };
         // We accept only files with given extensions so splitting on "." should be safe.
         let (_name, ext) = unsafe { file_name.rsplit_once('.').unchecked_unwrap() };
         let res = match ext {

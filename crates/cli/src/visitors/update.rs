@@ -1,11 +1,12 @@
 //! Write an ASCII representation of the structure of the VOTable in stdout.
-use std::{collections::HashMap, str::from_utf8_unchecked};
+use std::collections::HashMap;
 
 use log::{trace, warn};
 
 use votable::{
+  TableDataContent, TableElem, VOTableElement, VOTableError, VOTableVisitor, VoidTableDataContent,
   coosys::{CooSys, CooSysElem},
-  data::{fits::Fits, stream::Stream, tabledata::TableData, Data},
+  data::{Data, fits::Fits, stream::Stream, tabledata::TableData},
   definitions::{Definitions, DefinitionsElem},
   desc::Description,
   field::Field,
@@ -21,7 +22,6 @@ use votable::{
   timesys::TimeSys,
   values::{Max, Min, Opt, Values},
   votable::{VOTable, VOTableElem},
-  TableDataContent, TableElem, VOTableElement, VOTableError, VOTableVisitor, VoidTableDataContent,
 };
 
 use super::{
@@ -102,7 +102,7 @@ impl UpdateVisitor {
 
   /// Get the current Virtual ID
   pub fn get_vid(&self) -> &str {
-    unsafe { from_utf8_unchecked(&self.cur_vid) }
+    std::str::from_utf8(&self.cur_vid).expect("Non UTF8 characters in Virtual ID.")
   }
 
   /// Get the Virtual ID of the given tag inside the current tag hierarchy.
@@ -113,7 +113,7 @@ impl UpdateVisitor {
       let count = self.add_to_count(&tag);
       Self::append_count_to_vid(count, &mut vid);
     }
-    unsafe { String::from_utf8_unchecked(vid) }
+    String::from_utf8_lossy_owned(vid)
   }
 
   /// Go down in the tag hierarchy, "entering" the given tag:
@@ -171,7 +171,7 @@ impl UpdateVisitor {
     while bytes[from].is_ascii_digit() {
       from -= 1;
     }
-    unsafe { from_utf8_unchecked(&bytes[from + 1..to]) }
+    String::from_utf8_lossy(&bytes[from + 1..to])
       .parse::<usize>()
       .unwrap()
   }

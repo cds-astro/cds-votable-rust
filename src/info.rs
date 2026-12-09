@@ -5,7 +5,7 @@ use std::{collections::HashMap, str};
 use paste::paste;
 use serde_json::Value;
 
-use super::{error::VOTableError, HasContent, HasContentElem, VOTableElement};
+use super::{HasContent, HasContentElem, VOTableElement, error::VOTableError};
 
 /// Struct corresponding to the `INFO` XML tag.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -145,9 +145,9 @@ impl VOTableElement for Info {
 mod tests {
   use std::io::Cursor;
 
-  use quick_xml::{events::Event, Reader, Writer};
+  use quick_xml::{Reader, Writer, events::Event};
 
-  use crate::{info::Info, QuickXmlReadWrite, VOTableElement};
+  use crate::{QuickXmlReadWrite, VOTableElement, info::Info};
 
   fn test_info_read(xml: &str) -> Info {
     let mut reader = Reader::from_reader(Cursor::new(xml.as_bytes()));
@@ -183,7 +183,7 @@ mod tests {
     let mut writer = Writer::new(Cursor::new(Vec::new()));
     info.write(&mut writer, &()).unwrap();
     let output = writer.into_inner().into_inner();
-    let output_str = unsafe { std::str::from_utf8_unchecked(output.as_slice()) };
+    let output_str = std::str::from_utf8(output.as_slice()).unwrap();
     assert_eq!(output_str, xml);
   }
 
@@ -256,7 +256,7 @@ mod tests {
     let mut writer = Writer::new(Cursor::new(Vec::new()));
     info.write(&mut writer, &()).unwrap();
     let output = writer.into_inner().into_inner();
-    let output_str = unsafe { std::str::from_utf8_unchecked(output.as_slice()) };
+    let output_str = std::str::from_utf8(output.as_slice()).unwrap();
     assert_eq!(output_str, xml);
   }
 }

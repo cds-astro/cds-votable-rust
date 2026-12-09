@@ -3,7 +3,7 @@
 use std::fmt::{self, Display, Formatter};
 
 use super::{
-  error::VOTableError, utils::unexpected_attr_warn, HasContent, HasContentElem, VOTableElement,
+  HasContent, HasContentElem, VOTableElement, error::VOTableError, utils::unexpected_attr_warn,
 };
 
 /// Struct corresponding to the `DESCRIPTION` XML tag.
@@ -90,9 +90,9 @@ impl VOTableElement for Description {
 mod tests {
   use std::io::Cursor;
 
-  use quick_xml::{events::Event, Reader, Writer};
+  use quick_xml::{Reader, Writer, events::Event};
 
-  use crate::{desc::Description, HasContent, QuickXmlReadWrite, VOTableElement};
+  use crate::{HasContent, QuickXmlReadWrite, VOTableElement, desc::Description};
 
   #[test]
   fn test_description_readwrite() {
@@ -135,7 +135,7 @@ mod tests {
     let mut writer = Writer::new(Cursor::new(Vec::new()));
     description.write(&mut writer, &()).unwrap();
     let output = writer.into_inner().into_inner();
-    let output_str = unsafe { std::str::from_utf8_unchecked(output.as_slice()) };
+    let output_str = std::str::from_utf8(output.as_slice()).unwrap();
     assert_eq!(output_str, xml);
   }
 }

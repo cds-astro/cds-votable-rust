@@ -6,13 +6,13 @@ use std::{
 };
 
 use quick_xml::{
-  events::{BytesEnd, BytesStart, Event},
   Reader, Writer,
+  events::{BytesEnd, BytesStart, Event},
 };
 
 use crate::{
-  error::VOTableError, table::TableElem, utils::*, QuickXmlReadWrite, SpecialElem,
-  TableDataContent, VOTableElement,
+  QuickXmlReadWrite, SpecialElem, TableDataContent, VOTableElement, error::VOTableError,
+  table::TableElem, utils::*,
 };
 
 #[derive(Default, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -75,9 +75,9 @@ pub fn parse_fields<R: BufRead, I: IsRowEnd>(
           match &mut event {
             Event::Text(e) => {
               let raw_txt = e.unescaped().map_err(VOTableError::Read)?;
-              field.push_str(unsafe { str::from_utf8_unchecked(raw_txt.as_ref()) });
+              field.push_str(String::from_utf8_lossy(raw_txt.as_ref()).as_ref());
             }
-            Event::CData(e) => field.push_str(unsafe { str::from_utf8_unchecked(e.as_ref()) }),
+            Event::CData(e) => field.push_str(String::from_utf8_lossy(e.as_ref()).as_ref()),
             Event::End(e) if e.local_name() == b"TD" => {
               row.push(field);
               reader_buff.clear();
@@ -137,12 +137,10 @@ impl<'a, R: BufRead> Iterator for FieldIterator<'a, R> {
                   Event::Text(e) => match e.unescaped() {
                     Err(e) => return Some(Err(VOTableError::Read(e))),
                     Ok(raw_txt) => {
-                      field.push_str(unsafe { str::from_utf8_unchecked(raw_txt.as_ref()) })
+                      field.push_str(String::from_utf8_lossy(raw_txt.as_ref()).as_ref())
                     }
                   },
-                  Event::CData(e) => {
-                    field.push_str(unsafe { str::from_utf8_unchecked(e.as_ref()) })
-                  }
+                  Event::CData(e) => field.push_str(String::from_utf8_lossy(e.as_ref()).as_ref()),
                   Event::End(e) if e.local_name() == b"TD" => {
                     self.reader_buff.clear();
                     return Some(Ok(field));
@@ -200,12 +198,10 @@ impl<'a> Iterator for FieldIteratorUnbuffered<'a> {
                   Event::Text(e) => match e.unescaped() {
                     Err(e) => return Some(Err(VOTableError::Read(e))),
                     Ok(raw_txt) => {
-                      field.push_str(unsafe { str::from_utf8_unchecked(raw_txt.as_ref()) })
+                      field.push_str(String::from_utf8_lossy(raw_txt.as_ref()).as_ref())
                     }
                   },
-                  Event::CData(e) => {
-                    field.push_str(unsafe { str::from_utf8_unchecked(e.as_ref()) })
-                  }
+                  Event::CData(e) => field.push_str(String::from_utf8_lossy(e.as_ref()).as_ref()),
                   Event::End(e) if e.local_name() == b"TD" => {
                     return Some(Ok(field));
                   }
