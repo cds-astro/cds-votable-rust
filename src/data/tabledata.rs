@@ -6,13 +6,13 @@ use std::{
 };
 
 use quick_xml::{
-  events::{BytesEnd, BytesStart, Event},
   Reader, Writer,
+  events::{BytesEnd, BytesStart, Event},
 };
 
 use crate::{
-  error::VOTableError, table::TableElem, utils::*, QuickXmlReadWrite, SpecialElem,
-  TableDataContent, VOTableElement,
+  QuickXmlReadWrite, SpecialElem, TableDataContent, VOTableElement, error::VOTableError,
+  table::TableElem, utils::*,
 };
 
 #[derive(Default, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]

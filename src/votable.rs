@@ -16,11 +16,12 @@ use serde_json::Value;
 
 // Re-export the quick_xml elements;
 pub use quick_xml::{
-  events::{attributes::Attributes, BytesDecl, BytesEnd, BytesStart, Event},
   Reader, Writer,
+  events::{BytesDecl, BytesEnd, BytesStart, Event, attributes::Attributes},
 };
 
 use super::{
+  HasSubElements, HasSubElems, QuickXmlReadWrite, TableDataContent, VOTableElement, VOTableVisitor,
   coosys::CooSys,
   definitions::Definitions,
   desc::Description,
@@ -32,7 +33,6 @@ use super::{
   table::Table,
   timesys::TimeSys,
   utils::{discard_comment, discard_event, is_empty},
-  HasSubElements, HasSubElems, QuickXmlReadWrite, TableDataContent, VOTableElement, VOTableVisitor,
 };
 
 pub fn new_xml_writer<W: Write>(
@@ -728,7 +728,7 @@ impl<C: TableDataContent> VOTable<C> {
             return Err(VOTableError::UnexpectedStartTag(
               e.local_name().into_inner().as_bytes().to_vec(),
               Self::TAG,
-            ))
+            ));
           }
         },
         Event::Empty(e) => match e.local_name().into_inner() {
@@ -749,7 +749,7 @@ impl<C: TableDataContent> VOTable<C> {
             return Err(VOTableError::UnexpectedEmptyTag(
               e.local_name().into_inner().as_bytes().to_vec(),
               Self::TAG,
-            ))
+            ));
           }
         },
         Event::End(e) if e.local_name().into_inner() == Self::TAG => return Ok(None),
@@ -983,7 +983,7 @@ impl<C: TableDataContent> HasSubElements for VOTable<C> {
             return Err(VOTableError::UnexpectedStartTag(
               e.local_name().into_inner().as_bytes().to_vec(),
               Self::TAG,
-            ))
+            ));
           }
         },
         Event::Empty(e) => match e.local_name().into_inner() {
@@ -1004,7 +1004,7 @@ impl<C: TableDataContent> HasSubElements for VOTable<C> {
             return Err(VOTableError::UnexpectedEmptyTag(
               e.local_name().into_inner().as_bytes().to_vec(),
               Self::TAG,
-            ))
+            ));
           }
         },
         Event::End(e) if e.local_name().into_inner() == Self::TAG => {
@@ -1014,7 +1014,7 @@ impl<C: TableDataContent> HasSubElements for VOTable<C> {
             )))
           } else {
             Ok(())
-          }
+          };
         }
         Event::Text(e) if is_empty(e) => {}
         Event::Eof => return Err(VOTableError::PrematureEOF(Self::TAG)),
@@ -1069,8 +1069,8 @@ mod tests {
   use crate::data::DataElem;
   use crate::votable::VOTableWrapper;
   use crate::{
-    impls::mem::{InMemTableDataRows, InMemTableDataStringRows},
     QuickXmlReadWrite, TableElem,
+    impls::mem::{InMemTableDataRows, InMemTableDataStringRows},
   };
   use quick_xml::Writer;
 

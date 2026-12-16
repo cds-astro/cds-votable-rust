@@ -2,8 +2,9 @@
 use std::{collections::HashMap, fmt::Display};
 
 use votable::{
+  TableDataContent, VOTableElement, VOTableVisitor, VoidTableDataContent,
   coosys::CooSys,
-  data::{fits::Fits, stream::Stream, tabledata::TableData, Data},
+  data::{Data, fits::Fits, stream::Stream, tabledata::TableData},
   definitions::Definitions,
   desc::Description,
   field::Field,
@@ -19,7 +20,6 @@ use votable::{
   timesys::TimeSys,
   values::{Max, Min, Opt, Values},
   votable::VOTable,
-  TableDataContent, VOTableElement, VOTableVisitor, VoidTableDataContent,
 };
 
 use super::{StringError, Tag};
@@ -228,7 +228,7 @@ impl AsciiStructVisitor {
 
   /// Get the current Virtual ID
   pub fn get_vid(&self) -> &str {
-    unsafe { std::str::from_utf8_unchecked(&self.cur_vid) }
+    std::str::from_utf8(&self.cur_vid).expect("Non UTF8 characters in Virtual ID.")
   }
 
   /// Get the Virtual ID of the given tag inside the current tag hierarchy.
@@ -239,7 +239,7 @@ impl AsciiStructVisitor {
       let count = self.add_to_count(&tag);
       Self::append_count_to_vid(count, &mut vid);
     }
-    unsafe { String::from_utf8_unchecked(vid) }
+    String::from_utf8_lossy_owned(vid)
   }
 
   /// Go down in the tag hierarchy, "entering" the given tag:

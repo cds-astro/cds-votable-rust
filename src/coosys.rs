@@ -978,7 +978,7 @@ mod tests {
     let mut writer = Writer::new(Cursor::new(Vec::new()));
     coosys.write(&mut writer, &()).unwrap();
     let output = writer.into_inner().into_inner();
-    let output_str = unsafe { std::str::from_utf8_unchecked(output.as_slice()) };
+    let output_str = std::str::from_utf8(output.as_slice()).unwrap();
     assert_eq!(output_str, xml);
   }
 
@@ -1011,7 +1011,7 @@ mod tests {
     let mut writer = Writer::new(Cursor::new(Vec::new()));
     coosys.write(&mut writer, &()).unwrap();
     let output = writer.into_inner().into_inner();
-    let output_str = unsafe { std::str::from_utf8_unchecked(output.as_slice()) };
+    let output_str = std::str::from_utf8(output.as_slice()).unwrap();
     assert_eq!(output_str, xml);
   }
 
