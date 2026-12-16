@@ -596,7 +596,7 @@ pub trait VOTableVisitor<C: TableDataContent> {
 
 #[cfg(test)]
 mod tests {
-  use std::{i64, io::Cursor, str::from_utf8};
+  use std::{io::Cursor, str::from_utf8};
 
   use quick_xml::{Reader, Writer, events::Event};
   use serde_json::{Number, Value};
@@ -622,12 +622,12 @@ mod tests {
       vec![
         VOTableValue::Null, //VOTableValue::Double(f64::NAN),
         VOTableValue::CharASCII('*'),
-        VOTableValue::Long(i64::max_value()),
+        VOTableValue::Long(i64::MAX),
       ],
       vec![
         VOTableValue::Double(0.4581e+38),
         VOTableValue::Null,
-        VOTableValue::Long(i64::min_value()),
+        VOTableValue::Long(i64::MIN),
       ],
       vec![
         VOTableValue::Null,
