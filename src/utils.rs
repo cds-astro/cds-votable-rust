@@ -12,6 +12,24 @@ pub(crate) fn is_empty(text: &BytesText) -> bool {
   text.bytes().all(|byte| byte.is_ascii_whitespace())
 }
 
+/*
+// Apply the 'xs::token' normalization (i.e. replace whitespace chars by ' ', trim, remove duplicate whitespaces).
+pub fn normalize_str_token(s: &str) -> String {
+  s.split(|c| matches!(c, ' ' | '\t' | '\n' | '\r'))
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ")
+}*/
+
+// Apply the 'xs::token' normalization (i.e. replace whitespace chars by ' ', trim, remove duplicate whitespaces).
+pub fn normalize_string_token(s: &mut String) {
+  *s = s
+    .split(|c| matches!(c, ' ' | '\t' | '\n' | '\r'))
+    .filter(|s| !s.is_empty())
+    .collect::<Vec<_>>()
+    .join(" ");
+}
+
 /// Push the text corresponding to a reference (e.g. `&lt;` or `&#38;`) into the given string.
 /// Only character references and the XML predefined entities are supported.
 pub(crate) fn push_general_ref(content: &mut String, e: &BytesRef) -> Result<(), VOTableError> {

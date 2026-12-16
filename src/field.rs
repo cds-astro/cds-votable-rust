@@ -10,18 +10,19 @@ use std::{
 
 use log::warn;
 use paste::paste;
-use quick_xml::{events::Event, Reader, Writer};
-use serde::{de, Deserialize, Deserializer, Serialize, Serializer};
+use quick_xml::{Reader, Writer, events::Event};
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use serde_json::Value;
 
 use super::{
+  HasSubElements, HasSubElems, QuickXmlReadWrite, TableDataContent, VOTableElement, VOTableVisitor,
   datatype::Datatype,
   desc::Description,
   error::VOTableError,
   link::Link,
+  utils::normalize_string_token,
   utils::{discard_comment, discard_event, is_empty},
   values::Values,
-  HasSubElements, HasSubElems, QuickXmlReadWrite, TableDataContent, VOTableElement, VOTableVisitor,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -292,9 +293,11 @@ pub struct Field {
 
 impl Field {
   pub fn new<N: Into<String>>(name: N, datatype: Datatype) -> Self {
+    let mut name = name.into();
+    normalize_string_token(&mut name);
     Field {
       id: None,
-      name: name.into(),
+      name: name,
       datatype,
       unit: None,
       precision: None,
@@ -313,7 +316,20 @@ impl Field {
 
   // attributes
   impl_builder_opt_string_attr!(id);
-  impl_builder_mandatory_string_attr!(name);
+
+  // impl_builder_mandatory_string_attr!(name);
+  // TODO: look at other attributes on which apply xs::token!
+  // TODO: => maybe all, and 'normalize_string_token' have to be put in the macro
+  pub fn set_name<I: Into<String>>(mut self, name: I) -> Self {
+    self.set_name_by_ref(name);
+    self
+  }
+  pub fn set_name_by_ref<I: Into<String>>(&mut self, name: I) {
+    let mut name = name.into();
+    normalize_string_token(&mut name);
+    self.name = name;
+  }
+
   impl_builder_mandatory_attr!(datatype, Datatype);
   impl_builder_opt_string_attr!(unit);
   impl_builder_opt_attr!(precision, Precision);
@@ -624,7 +640,9 @@ impl HasSubElements for Field {
     _context: &Self::Context,
   ) -> Result<(), VOTableError> {
     loop {
-      let mut event = reader.read_event_into(reader_buff).map_err(VOTableError::Read)?;
+      let mut event = reader
+        .read_event_into(reader_buff)
+        .map_err(VOTableError::Read)?;
       match &mut event {
         Event::Start(e) => match e.local_name().into_inner() {
           Description::TAG => {
@@ -636,7 +654,7 @@ impl HasSubElements for Field {
             return Err(VOTableError::UnexpectedStartTag(
               e.local_name().into_inner().as_bytes().to_vec(),
               Self::TAG,
-            ))
+            ));
           }
         },
         Event::Empty(e) => match e.local_name().into_inner() {
@@ -646,7 +664,7 @@ impl HasSubElements for Field {
             return Err(VOTableError::UnexpectedEmptyTag(
               e.local_name().into_inner().as_bytes().to_vec(),
               Self::TAG,
-            ))
+            ));
           }
         },
         Event::Text(e) if is_empty(e) => {}

@@ -553,7 +553,9 @@ impl<C: TableDataContent> VOTable<C> {
     let mut reader = Reader::from_reader(reader);
     let mut buff: Vec<u8> = Vec::with_capacity(1024);
     loop {
-      let mut event = reader.read_event_into(&mut buff).map_err(VOTableError::Read)?;
+      let mut event = reader
+        .read_event_into(&mut buff)
+        .map_err(VOTableError::Read)?;
       match &mut event {
         Event::Decl(e) => check_declaration(e),
         Event::Start(e) if e.local_name().into_inner() == VOTable::<C>::TAG => {
@@ -576,7 +578,9 @@ impl<C: TableDataContent> VOTable<C> {
   ) -> Result<(VOTable<C>, Resource<C>, Reader<R>), VOTableError> {
     let mut reader = Reader::from_reader(reader);
     loop {
-      let mut event = reader.read_event_into(reader_buff).map_err(VOTableError::Read)?;
+      let mut event = reader
+        .read_event_into(reader_buff)
+        .map_err(VOTableError::Read)?;
       match &mut event {
         Event::Decl(e) => check_declaration(e),
         Event::Start(e) if e.local_name().into_inner() == VOTable::<C>::TAG => {
@@ -706,7 +710,9 @@ impl<C: TableDataContent> VOTable<C> {
     // `read_event_unbuffered` to avoid a copy.
     // But are more generic that this to be able to read in streaming mode
     loop {
-      let mut event = reader.read_event_into(reader_buff).map_err(VOTableError::Read)?;
+      let mut event = reader
+        .read_event_into(reader_buff)
+        .map_err(VOTableError::Read)?;
       match &mut event {
         Event::Start(e) => match e.local_name().into_inner() {
           Description::TAG => set_desc_from_event_start!(self, reader, reader_buff, e),
@@ -961,7 +967,9 @@ impl<C: TableDataContent> HasSubElements for VOTable<C> {
     // `read_event_unbuffered` to avoid a copy.
     // But are more generic that this to be able to read in streaming mode
     loop {
-      let mut event = reader.read_event_into(reader_buff).map_err(VOTableError::Read)?;
+      let mut event = reader
+        .read_event_into(reader_buff)
+        .map_err(VOTableError::Read)?;
       match &mut event {
         Event::Start(e) => match e.local_name().into_inner() {
           Description::TAG => set_desc_from_event_start!(self, reader, reader_buff, e),
@@ -1775,6 +1783,62 @@ mod tests {
           _ => todo!(),
         }
       }
+    }
+  }
+
+  #[test]
+  fn test_bad_field_name_from_astropy_issue() {
+    // This is from: https://github.com/astropy/astropy/issues/20457#issuecomment-5886886389
+    let input = r#"<?xml version="1.0" encoding="utf-8"?>
+    <!-- FIELD names that are not valid xs:token values, written as character
+         references.  For the W58 tests in test_table.py.  Do not reformat: the
+         whitespace inside the name attributes is the point of the file. -->
+    <VOTABLE version="1.4" xmlns="http://www.ivoa.net/xml/VOTable/v1.4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ivoa.net/xml/VOTable/v1.3 http://www.ivoa.net/xml/VOTable/VOTable-1.4.xsd">
+     <RESOURCE type="results">
+      <TABLE>
+       <FIELD ID="c0" datatype="long" name="NVSS flux"/>
+       <FIELD ID="c1" datatype="long" name="RA "/>
+       <FIELD ID="c2" datatype="long" name=" DEC"/>
+       <FIELD ID="c3" datatype="long" name="flux  density"/>
+       <FIELD ID="c4" datatype="long" name="a&#9;b"/>
+       <FIELD ID="c5" datatype="long" name="a&#10;b"/>
+       <FIELD ID="c6" datatype="long" name="a&#13;b"/>
+       <DATA>
+        <TABLEDATA>
+         <TR>
+          <TD>1</TD>
+          <TD>1</TD>
+          <TD>1</TD>
+          <TD>1</TD>
+          <TD>1</TD>
+          <TD>1</TD>
+          <TD>1</TD>
+         </TR>
+        </TABLEDATA>
+       </DATA>
+      </TABLE>
+     </RESOURCE>
+    </VOTABLE>"#;
+    let votable = VOTableWrapper::<InMemTableDataRows>::from_ivoa_xml_str(input)
+      .unwrap()
+      .unwrap();
+    let table = votable.get_first_table().unwrap();
+    let col_names_it = table.elems.iter().map(|e| match e {
+      TableElem::Field(field) => &field.name,
+      _ => unreachable!(),
+    });
+    let expected = [
+      "NVSS flux",
+      "RA",
+      "DEC",
+      "flux density",
+      "a b",
+      "a b",
+      "a b",
+    ];
+    for (expected, actual) in expected.iter().zip(col_names_it) {
+      // println!("Name: {}", actual);
+      assert_eq!(expected, actual);
     }
   }
 }
