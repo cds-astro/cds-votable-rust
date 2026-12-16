@@ -6,26 +6,26 @@ use std::{
 use base64::{engine::general_purpose, read::DecoderReader, write::EncoderWriter};
 use log::trace;
 use quick_xml::{
-  events::{BytesStart, BytesText, Event},
   Reader, Writer,
+  events::{BytesStart, BytesText, Event},
 };
-use serde::{de::DeserializeSeed, ser::SerializeTuple, Deserializer, Serializer};
+use serde::{Deserializer, Serializer, de::DeserializeSeed, ser::SerializeTuple};
 
 use crate::{
-  data::tabledata::{parse_fields, FieldIterator, TableData, EOTR},
+  TableDataContent, VOTableElement,
+  data::tabledata::{EOTR, FieldIterator, TableData, parse_fields},
   error::VOTableError,
   impls::TableSchema,
   impls::{
+    Schema, VOTableValue,
     b64::{
       read::{B64Cleaner, BinaryDeserializer},
       write::{B64Formatter, BinarySerializer},
     },
     visitors::FixedLengthArrayVisitor,
-    Schema, VOTableValue,
   },
   table::TableElem,
   utils::{discard_comment, is_empty, unexpected_event},
-  TableDataContent, VOTableElement,
 };
 
 /// Do not parse/contains any data.
@@ -136,7 +136,9 @@ impl TableDataContent for InMemTableDataStringRows {
       .filter(|e| matches!(e, TableElem::Field(_)))
       .count();
     loop {
-      let mut event = reader.read_event_into(reader_buff).map_err(VOTableError::Read)?;
+      let mut event = reader
+        .read_event_into(reader_buff)
+        .map_err(VOTableError::Read)?;
       match &mut event {
         Event::Start(e) if e.local_name().into_inner() == "TR" => {
           let fields = parse_fields::<_, EOTR>(reader, reader_buff, n_fields)?;
@@ -278,9 +280,7 @@ impl InMemTableDataRows {
     for field in row_it {
       writer
         .create_element("TD")
-        .write_text_content(BytesText::new(
-          field.as_ref().to_string().as_str(),
-        ))
+        .write_text_content(BytesText::new(field.as_ref().to_string().as_str()))
         .map_err(VOTableError::Write)?;
     }
     Ok(())
@@ -414,14 +414,16 @@ impl TableDataContent for InMemTableDataRows {
   ) -> Result<(), VOTableError> {
     let schema: Vec<Schema> = TableSchema::from(context).unwrap();
     loop {
-      let mut event = reader.read_event_into(reader_buff).map_err(VOTableError::Read)?;
+      let mut event = reader
+        .read_event_into(reader_buff)
+        .map_err(VOTableError::Read)?;
       match &mut event {
         Event::Start(e) if e.local_name().into_inner() == "TR" => {
           let fields = FieldIterator::new(reader, reader_buff)
             .zip(schema.iter())
             .map(|(f_res, s)| f_res.and_then(|f| s.value_from_str(f.trim_start())))
             .collect::<Result<Vec<VOTableValue>, VOTableError>>()?;
-          trace!("Deserialize DATATABLE row: {:?}.", &fields);
+          trace!("Deserialize DATATABLE row: {:?}.", fields);
 
           if fields.len() == schema.len() {
             self.rows.push(fields);
@@ -459,10 +461,10 @@ impl TableDataContent for InMemTableDataRows {
       let mut row: Vec<VOTableValue> = Vec::with_capacity(schema.len());
       for field_schema in schema.iter() {
         let field = field_schema.deserialize(&mut binary_deser)?;
-        trace!("Deserialized field: {:?}", &field);
+        trace!("Deserialized field: {:?}", field);
         row.push(field);
       }
-      trace!("Deserialize BINARY row: {:?}.", &row);
+      trace!("Deserialize BINARY row: {:?}.", row);
 
       self
         .rows
@@ -493,14 +495,14 @@ impl TableDataContent for InMemTableDataRows {
       for (i_col, field_schema) in schema.iter().enumerate() {
         let field = field_schema.deserialize(&mut binary_deser)?;
         let is_null = (null_flags[i_col >> 3] & (128_u8 >> (i_col & 7))) != 0;
-        trace!("Deserialized field: {:?}. Is null: {}.", &field, is_null);
+        trace!("Deserialized field: {:?}. Is null: {}.", field, is_null);
         if is_null {
           row.push(VOTableValue::Null)
         } else {
           row.push(field)
         };
       }
-      trace!("Deserialize BINARY2 row: {:?}.", &row);
+      trace!("Deserialize BINARY2 row: {:?}.", row);
 
       self
         .rows
@@ -522,7 +524,11 @@ impl TableDataContent for InMemTableDataRows {
     writer: &mut Writer<W>,
     context: &[TableElem],
   ) -> Result<(), VOTableError> {
-    Self::write_binary_rows(writer.get_mut(), self.rows.iter(), TableSchema::from(context))
+    Self::write_binary_rows(
+      writer.get_mut(),
+      self.rows.iter(),
+      TableSchema::from(context),
+    )
   }
 
   fn write_in_binary2<W: Write>(
@@ -530,6 +536,10 @@ impl TableDataContent for InMemTableDataRows {
     writer: &mut Writer<W>,
     context: &[TableElem],
   ) -> Result<(), VOTableError> {
-    Self::write_binary2_rows(writer.get_mut(), self.rows.iter(), TableSchema::from(context))
+    Self::write_binary2_rows(
+      writer.get_mut(),
+      self.rows.iter(),
+      TableSchema::from(context),
+    )
   }
 }

@@ -768,7 +768,7 @@ impl Schema {
           match len.cmp(n_bytes) {
             Ordering::Equal => {}
             Ordering::Less => {
-              warn!("Too small string length '{}', pad with '\0'", &s);
+              warn!("Too small string length '{}', pad with '\0'", s);
               // Here we are safe because we add 0s, which are legal ASCII chars.
               unsafe { s.as_mut_vec() }.append(&mut vec![0_u8; *n_bytes - len]);
             }
@@ -777,7 +777,7 @@ impl Schema {
                 // This is bit magic equivalent to: b < 128 || b >= 192
                 (c as i8) >= -0x40
               }
-              warn!("Too large string length '{}', remove elements!", &s);
+              warn!("Too large string length '{}', remove elements!", s);
               let vec_u8_view = unsafe { s.as_mut_vec() };
               vec_u8_view.truncate(*n_bytes);
               // Replace last non-UTF8-boundary bytes by '\0'.
@@ -1057,7 +1057,7 @@ impl Schema {
             n_bytes,
             n_elems * *n_bytes,
             array_str.len(),
-            &array_str
+            array_str
           )))
         }
       }
@@ -1075,7 +1075,7 @@ impl Schema {
             "Unexpected number of elements in string array. Expected: {}. Actual: {}. String: '{}'",
             n_elems,
             s.len(),
-            &array_str
+            array_str
           )))
         }
       }
@@ -1301,7 +1301,7 @@ impl Schema {
           "Wrong schema associated to S serialize_variable_length_array(serializer, &encode_ucs2(s.as_str()).map_err(S::Error::custom)?),tring. Actual: {:?}. Expected: \
           FixedLengthStringASCII, VariableLengthStringASCII\
           FixedLengthStringUnicode or VariableLengthStringUnicode.",
-          &self
+          self
         ))),
       },
       VOTableValue::BitArray(bitvec) => {
@@ -1323,7 +1323,7 @@ impl Schema {
           }
           _ => Err(S::Error::custom(format!(
             "Wrong schema associated to BitArray. Actual: {:?}. Expected: FixedLengthBitArray or VariableLengthBitArray.",
-            &self
+            self
           ))),
         }
       }
@@ -1351,7 +1351,7 @@ impl Schema {
           }),
         _ => Err(S::Error::custom(format!(
           "Wrong schema associated to BooleanArray. Actual: {:?}. Expected: FixedLengthArray(Byte) or VariableLengthArray(Byte).",
-          &self
+          self
         ))),
       },
       VOTableValue::ByteArray(v) => match &self {
@@ -1376,7 +1376,7 @@ impl Schema {
           .and_then(|len| serialize_variable_length_iter(serializer, v.len() / len, v.iter())),
         _ => Err(S::Error::custom(format!(
           "Wrong schema associated to ByteArray. Actual: {:?}. Expected: FixedLengthArray(Byte) or VariableLengthArray(Byte).",
-          &self
+          self
         ))),
       },
       VOTableValue::ShortArray(v) => match &self {
@@ -1401,7 +1401,7 @@ impl Schema {
           .and_then(|len| serialize_variable_length_iter(serializer, v.len() / len, v.iter())),
         _ => Err(S::Error::custom(format!(
           "Wrong schema associated to ShortArray. Actual: {:?}. Expected: FixedLengthArray(Short) or VariableLengthArray(Short).",
-          &self
+          self
         ))),
       },
       VOTableValue::IntArray(v) => match &self {
@@ -1426,7 +1426,7 @@ impl Schema {
           .and_then(|len| serialize_variable_length_iter(serializer, v.len() / len, v.iter())),
         _ => Err(S::Error::custom(format!(
           "Wrong schema associated to IntArray. Actual: {:?}. Expected: FixedLengthArray(Int) or VariableLengthArray(Int).",
-          &self
+          self
         ))),
       },
       VOTableValue::LongArray(v) => match &self {
@@ -1451,7 +1451,7 @@ impl Schema {
           .and_then(|len| serialize_variable_length_iter(serializer, v.len() / len, v.iter())),
         _ => Err(S::Error::custom(format!(
           "Wrong schema associated to LongArray. Actual: {:?}. Expected: FixedLengthArray(Long) or VariableLengthArray(Long).",
-          &self
+          self
         ))),
       },
       VOTableValue::FloatArray(v) => match &self {
@@ -1476,7 +1476,7 @@ impl Schema {
           .and_then(|len| serialize_variable_length_iter(serializer, v.len() / len, v.iter())),
         _ => Err(S::Error::custom(format!(
           "Wrong schema associated to FloatArray. Actual: {:?}. Expected: FixedLengthArray(Float) or VariableLengthArray(Float).",
-          &self
+          self
         ))),
       },
       VOTableValue::DoubleArray(v) => match &self {
@@ -1501,7 +1501,7 @@ impl Schema {
           .and_then(|len| serialize_variable_length_iter(serializer, v.len() / len, v.iter())),
         _ => Err(S::Error::custom(format!(
           "Wrong schema associated to DoubleArray. Actual: {:?}. Expected: FixedLengthArray(Double) or VariableLengthArray(Double).",
-          &self
+          self
         ))),
       },
       VOTableValue::ComplexFloatArray(v) => match &self {
@@ -1526,7 +1526,7 @@ impl Schema {
           .and_then(|len| serialize_variable_length_iter(serializer, v.len() / len, v.iter())),
         _ => Err(S::Error::custom(format!(
           "Wrong schema associated to ComplexFloatArray. Actual: {:?}. Expected: FixedLengthArray(ComplexFloat) or VariableLengthArray(ComplexFloat).",
-          &self
+          self
         ))),
       },
       VOTableValue::ComplexDoubleArray(v) => match &self {
@@ -1551,7 +1551,7 @@ impl Schema {
           .and_then(|len| serialize_variable_length_iter(serializer, v.len() / len, v.iter())),
         _ => Err(S::Error::custom(format!(
           "Wrong schema associated to ComplexDoubleArray. Actual: {:?}. Expected: FixedLengthArray(ComplexDouble) or VariableLengthArray(ComplexDouble).",
-          &self
+          self
         ))),
       },
       VOTableValue::StringArray(v) => {
@@ -1648,7 +1648,7 @@ impl Schema {
           }
           _ => Err(S::Error::custom(format!(
             "Wrong schema associated to StringArray. Actual: {:?}. Expected: FixedLengthArray(FixedLengthStringASCII) or VariableLengthArray(FixedLengthStringUnicode).",
-            &self
+            self
           ))),
         }
       }
