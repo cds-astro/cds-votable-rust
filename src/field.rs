@@ -652,7 +652,7 @@ impl HasSubElements for Field {
           Link::TAG => push_from_event_start!(self, Link, reader, reader_buff, e),
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }
@@ -662,7 +662,7 @@ impl HasSubElements for Field {
           Link::TAG => push_from_event_empty!(self, Link, e),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }

@@ -195,7 +195,7 @@ impl<C: TableDataContent> Table<C> {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -208,7 +208,7 @@ impl<C: TableDataContent> Table<C> {
           Info::TAG => self.push_info_by_ref(Info::from_event_empty(e)?),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -424,7 +424,7 @@ impl<C: TableDataContent> HasSubElements for Table<C> {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -437,7 +437,7 @@ impl<C: TableDataContent> HasSubElements for Table<C> {
           Info::TAG => self.push_info_by_ref(Info::from_event_empty(e)?),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }

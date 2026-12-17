@@ -1,5 +1,12 @@
 # `votable` Change Log
 
+## Unreleased
+
+* Bump `quick-xml` from 0.23 to 0.42
+* [Breaking] `VOTableError::Write` now holds a `std::io::Error`
+* [Breaking] `VOTableError::Unexpected*` now hold a `String` instead of a `Vec<u8>`
+
+
 ## 0.7.0
 
 Released 2025-12-02

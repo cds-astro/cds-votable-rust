@@ -647,7 +647,7 @@ impl<C: TableDataContent> Resource<C> {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }
@@ -668,7 +668,7 @@ impl<C: TableDataContent> Resource<C> {
           Link::TAG => links.push(Link::from_event_empty(e)?),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }
@@ -730,7 +730,7 @@ impl<C: TableDataContent> Resource<C> {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }
@@ -751,7 +751,7 @@ impl<C: TableDataContent> Resource<C> {
           Link::TAG => links.push(Link::from_event_empty(e)?),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }
@@ -974,7 +974,7 @@ impl<C: TableDataContent> HasSubElements for Resource<C> {
           Vodml::TAG => set_from_event_start!(self, Vodml, reader, reader_buff, e),
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }
@@ -995,7 +995,7 @@ impl<C: TableDataContent> HasSubElements for Resource<C> {
           Link::TAG => links.push(Link::from_event_empty(e)?),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }

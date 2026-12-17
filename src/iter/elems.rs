@@ -184,7 +184,7 @@ impl<'a, R: BufRead> TableIter for BinaryRowValueIterator<'a, R> {
           Ok(())
         } else {
           Err(VOTableError::UnexpectedEndTag(
-            (&stream_buf)[1..8].to_vec(),
+            String::from_utf8_lossy(&stream_buf[1..8]).into_owned(),
             Stream::<VoidTableDataContent>::TAG,
           ))
         }
@@ -197,7 +197,7 @@ impl<'a, R: BufRead> TableIter for BinaryRowValueIterator<'a, R> {
           Ok(())
         } else {
           Err(VOTableError::UnexpectedEndTag(
-            (&bin_buf)[1..8].to_vec(),
+            String::from_utf8_lossy(&bin_buf[1..8]).into_owned(),
             Binary::<VoidTableDataContent>::TAG,
           ))
         }
@@ -278,7 +278,7 @@ impl<'a, R: BufRead> TableIter for Binary2RowValueIterator<'a, R> {
           Ok(())
         } else {
           Err(VOTableError::UnexpectedEndTag(
-            (&stream_buf)[1..8].to_vec(),
+            String::from_utf8_lossy(&stream_buf[1..8]).into_owned(),
             Stream::<VoidTableDataContent>::TAG,
           ))
         }
@@ -291,7 +291,7 @@ impl<'a, R: BufRead> TableIter for Binary2RowValueIterator<'a, R> {
           Ok(())
         } else {
           Err(VOTableError::UnexpectedEndTag(
-            (&bin2_buf)[1..9].to_vec(),
+            String::from_utf8_lossy(&bin2_buf[1..9]).into_owned(),
             Binary2::<VoidTableDataContent>::TAG,
           ))
         }

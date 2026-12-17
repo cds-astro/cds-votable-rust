@@ -135,7 +135,7 @@ impl HasSubElements for Globals {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -144,7 +144,7 @@ impl HasSubElements for Globals {
           Instance::TAG => push_from_event_empty!(self, Instance, e),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }

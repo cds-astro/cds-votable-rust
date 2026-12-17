@@ -195,7 +195,7 @@ impl HasSubElements for Group {
           Group::TAG => push_from_event_start!(self, Group, reader, reader_buff, e),
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -205,7 +205,7 @@ impl HasSubElements for Group {
           Param::TAG => push_from_event_empty!(self, Param, e),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -413,7 +413,7 @@ impl HasSubElements for TableGroup {
           TableGroup::TAG => push_from_event_start!(self, TableGroup, reader, reader_buff, e),
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -424,7 +424,7 @@ impl HasSubElements for TableGroup {
           Param::TAG => push_from_event_empty!(self, Param, e),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }

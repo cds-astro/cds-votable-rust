@@ -732,7 +732,7 @@ impl<C: TableDataContent> VOTable<C> {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }
@@ -753,7 +753,7 @@ impl<C: TableDataContent> VOTable<C> {
           Param::TAG => push_from_event_empty!(self, Param, e),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }
@@ -989,7 +989,7 @@ impl<C: TableDataContent> HasSubElements for VOTable<C> {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }
@@ -1010,7 +1010,7 @@ impl<C: TableDataContent> HasSubElements for VOTable<C> {
           Param::TAG => push_from_event_empty!(self, Param, e),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ));
           }
@@ -1456,7 +1456,6 @@ mod tests {
 
     // TOML
     let toml = toml::ser::to_string_pretty(&votable).unwrap();
-    std::fs::write("resources/stilts_all_but_k_test.actual.toml", &toml).unwrap();
     let mut votable_toml = VOTableWrapper::<InMemTableDataRows>::from_toml_str(&toml).unwrap();
     let votable_dt_string = votable_toml.to_ivoa_xml_string().unwrap();
     // println!("{}", votable_dt_string);

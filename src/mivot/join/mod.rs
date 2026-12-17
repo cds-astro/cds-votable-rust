@@ -211,7 +211,7 @@ impl HasSubElements for Join {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -220,7 +220,7 @@ impl HasSubElements for Join {
           Where::TAG => self.push_where_by_ref(Where::from_event_empty(e)?),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }

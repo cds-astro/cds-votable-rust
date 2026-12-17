@@ -115,7 +115,7 @@ impl HasSubElements for Fits {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.name().into_inner().as_bytes().to_vec(),
+              e.name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -124,7 +124,7 @@ impl HasSubElements for Fits {
           Stream::<VoidTableDataContent>::TAG => self.stream = Stream::from_event_empty(e)?,
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.name().into_inner().as_bytes().to_vec(),
+              e.name().into_inner().to_string(),
               Self::TAG,
             ))
           }

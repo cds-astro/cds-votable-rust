@@ -52,7 +52,7 @@ impl IsRowEnd for EOF {
   }
 
   fn tr_end() -> Result<(), VOTableError> {
-    Err(VOTableError::UnexpectedEndTag(b"TR".to_vec(), "TR or TD"))
+    Err(VOTableError::UnexpectedEndTag(String::from("TR"), "TR or TD"))
   }
 }
 
