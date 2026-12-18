@@ -66,5 +66,5 @@ pub(crate) fn unexpected_attr_warn(attr_key: &str, tag: &str) {
 
 #[cfg(feature = "mivot")]
 pub(crate) fn unexpected_attr_err(attr_key: &str, tag: &'static str) -> VOTableError {
-  VOTableError::UnexpectedAttr(attr_key.as_bytes().to_vec(), tag)
+  VOTableError::UnexpectedAttr(attr_key.to_string(), tag)
 }

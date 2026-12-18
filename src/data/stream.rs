@@ -155,7 +155,7 @@ impl Stream<VoidTableDataContent> {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.name().into_inner().as_bytes().to_vec(),
+              e.name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -166,7 +166,7 @@ impl Stream<VoidTableDataContent> {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.name().into_inner().as_bytes().to_vec(),
+              e.name().into_inner().to_string(),
               Self::TAG,
             ))
           }

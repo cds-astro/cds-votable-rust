@@ -11,17 +11,17 @@ use quick_error::quick_error;
 quick_error! {
   #[derive(Debug)]
   pub enum VOTableError {
-    UnexpectedAttr(attr: Vec<u8>, tag: &'static str) {
-      display("Unexpected attribute {} in tag {}", String::from_utf8_lossy(attr.as_slice()), tag)
+    UnexpectedAttr(attr: String, tag: &'static str) {
+      display("Unexpected attribute {} in tag {}", attr, tag)
     }
-    UnexpectedEmptyTag(tag: Vec<u8>, context_tag: &'static str) {
-      display("Unexpected empty tag {} in tag {}", String::from_utf8_lossy(tag.as_slice()), context_tag)
+    UnexpectedEmptyTag(tag: String, context_tag: &'static str) {
+      display("Unexpected empty tag {} in tag {}", tag, context_tag)
     }
-    UnexpectedStartTag(tag: Vec<u8>, context_tag: &'static str) {
-      display("Unexpected start tag {} in tag {}", String::from_utf8_lossy(tag.as_slice()), context_tag)
+    UnexpectedStartTag(tag: String, context_tag: &'static str) {
+      display("Unexpected start tag {} in tag {}", tag, context_tag)
     }
-    UnexpectedEndTag(tag: Vec<u8>, context_tag: &'static str) {
-      display("Unexpected end tag {} in tag {}", String::from_utf8_lossy(tag.as_slice()), context_tag)
+    UnexpectedEndTag(tag: String, context_tag: &'static str) {
+      display("Unexpected end tag {} in tag {}", tag, context_tag)
     }
     WrongFieldNumber(expected: usize, actual: usize) {
       display("Wrong number of fields in row. Expected: {}. Actual: {}.", expected, actual)
@@ -98,5 +98,42 @@ impl serde::de::Error for VOTableError {
 impl serde::ser::Error for VOTableError {
   fn custom<T: std::fmt::Display>(desc: T) -> Self {
     VOTableError::Custom(desc.to_string())
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use std::io::Cursor;
+
+  use quick_xml::Reader;
+
+  use super::VOTableError;
+  use crate::{
+    impls::mem::InMemTableDataRows,
+    iter::{TableIter, elems::BinaryRowValueIterator},
+    table::Table,
+    votable::VOTableWrapper,
+  };
+
+  #[test]
+  fn test_unexpected_start_tag() {
+    let xml = r#"<VOTABLE version="1.4"><RESOURCE><FOO></FOO></RESOURCE></VOTABLE>"#;
+    let err = VOTableWrapper::<InMemTableDataRows>::from_ivoa_xml_str(xml).unwrap_err();
+    assert_eq!(err.to_string(), "Unexpected start tag FOO in tag RESOURCE");
+    assert!(matches!(err, VOTableError::UnexpectedStartTag(tag, "RESOURCE") if tag == "FOO"));
+  }
+
+  /// Here the tag comes from raw bytes, not validated by the XML parser: the fixed-size buffer may
+  /// contain invalid UTF-8 (e.g. a truncated multi-byte char), which must not panic.
+  #[test]
+  fn test_unexpected_end_tag_invalid_utf8() {
+    let mut reader = Reader::from_reader(Cursor::new(b"</STREAM\xC3\xA9>".as_slice()));
+    let mut table = Table::new();
+    let err = BinaryRowValueIterator::new(&mut reader, &mut table, vec![])
+      .read_to_end()
+      .unwrap_err();
+    assert!(
+      matches!(err, VOTableError::UnexpectedEndTag(tag, "STREAM") if tag == "STREAM\u{FFFD}")
+    );
   }
 }

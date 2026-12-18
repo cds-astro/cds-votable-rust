@@ -135,7 +135,7 @@ impl HasSubElements for Definitions {
           Param::TAG => push_from_event_start!(self, Param, reader, reader_buff, e),
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -145,7 +145,7 @@ impl HasSubElements for Definitions {
           Param::TAG => push_from_event_empty!(self, Param, e),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }

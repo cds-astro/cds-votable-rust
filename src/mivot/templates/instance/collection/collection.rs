@@ -191,7 +191,7 @@ impl Collection {
           "dmid" => dmid = Some(value.into()),
           _ => {
             return Err(VOTableError::UnexpectedAttr(
-              attr.key.into_inner().as_bytes().to_vec(),
+              attr.key.into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -235,7 +235,7 @@ impl Collection {
           Join::TAG => join_vec.push(from_event_start_by_ref!(Join, reader, reader_buff, e)),
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -251,7 +251,7 @@ impl Collection {
           Join::TAG => join_vec.push(Join::from_event_empty(e)?),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }

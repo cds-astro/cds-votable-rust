@@ -140,7 +140,7 @@ impl<C: TableDataContent> QuickXmlReadWrite<SpecialElem> for Binary2<C> {
           }
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.name().into_inner().as_bytes().to_vec(),
+              e.name().into_inner().to_string(),
               Self::TAG,
             ))
           }
@@ -149,7 +149,7 @@ impl<C: TableDataContent> QuickXmlReadWrite<SpecialElem> for Binary2<C> {
           Stream::<C>::TAG => self.stream = Stream::<C>::from_event_empty(e)?,
           _ => {
             return Err(VOTableError::UnexpectedStartTag(
-              e.name().into_inner().as_bytes().to_vec(),
+              e.name().into_inner().to_string(),
               Self::TAG,
             ))
           }

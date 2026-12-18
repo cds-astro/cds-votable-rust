@@ -224,7 +224,7 @@ impl HasSubElements for ReferenceDyn {
       match &mut event {
         Event::Start(e) => {
           return Err(VOTableError::UnexpectedStartTag(
-            e.local_name().into_inner().as_bytes().to_vec(),
+            e.local_name().into_inner().to_string(),
             Self::TAG,
           ))
         }
@@ -232,7 +232,7 @@ impl HasSubElements for ReferenceDyn {
           ForeignKey::TAG => self.push_foreignkey_by_ref(ForeignKey::from_event_empty(e)?),
           _ => {
             return Err(VOTableError::UnexpectedEmptyTag(
-              e.local_name().into_inner().as_bytes().to_vec(),
+              e.local_name().into_inner().to_string(),
               Self::TAG,
             ))
           }
