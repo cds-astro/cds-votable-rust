@@ -1,5 +1,14 @@
 # `moc-cli` Change Log
 
+## 0.8.0
+
+Released 2026-12-18
+
+* Use v0.8.0 of the library
+* Fix missing output separator in `sconvert`
+* Bump the version of some dependencies
+
+
 ## 0.7.0
 
 Released 2025-12-02

@@ -1,10 +1,15 @@
 # `votable` Change Log
 
-## Unreleased
+## 0.8.0
+
+Released 2026-12-18
 
 * Bump `quick-xml` from 0.23 to 0.42
 * [Breaking] `VOTableError::Write` now holds a `std::io::Error`
 * [Breaking] `VOTableError::Unexpected*` now hold a `String` instead of a `Vec<u8>`
+* Add all Reference Frames defined in the IVOA vocabulary (to be compatible with v1.5)
+* Remove all `from_ut8_unchecked`
+* Apply normalization to columnn names to comply with `xs:token`
 
 
 ## 0.7.0

@@ -1,6 +1,6 @@
 [package]
 name = "votable-cli"
-version = "0.7.0"
+version = "0.8.0"
 authors = ["F.-X. Pineau <francois-xavier.pineau@astro.unistra.fr>"]
 description = "Command-line to extract/edit metadata from IVOA VOTables and to convert efficiently VOTable back and forth in XML-TABLEDATA, XML-BINARY, XML-BINARY2, non-standard JSON/YAML/TOML (and to CSV)."
 license = "MIT OR Apache-2.0"
@@ -8,7 +8,6 @@ readme = "README.md"
 categories = ["command-line-utilities", "science", "data-structures"]
 keywords = ["ivoa", "votable", "xml"]
 documentation = "https://github.com/cds-astro/cds-votable-rust/tree/main/crates/cli"
-homepage = "https://github.com/cds-astro/cds-votable-rust/tree/main/crates/cli"
 repository = "https://github.com/cds-astro/cds-votable-rust/tree/main/crates/cli"
 edition = "2024"
 
@@ -27,7 +26,7 @@ log = { version = "0.4", features = ["max_level_trace", "release_max_level_trace
 env_logger = "0.11"
 crossbeam = "0.8"
 serde = "1.0"
-cdshealpix = "0.9.1"
+cdshealpix = ">=0.10.3"
 memmap2 = "0.9"
 
 [features]

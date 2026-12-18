@@ -1,5 +1,14 @@
 # `vot-wasm` Change Log
 
+
+## 0.8.0
+
+Released 2026-12-18
+
+* Version 0.8.0 of the lib
+* Bump version of some dependencies
+
+
 ## 0.7.0
 
 Released 2025-12-02
